@@ -31,6 +31,10 @@
       <div class="stat"><div class="n" id="h-best">0</div><div class="l">أحسن نتيجة</div></div>
       <div class="stat"><div class="n" id="h-hints">1</div><div class="l">مساعدات</div></div>
     </div>
+    <div class="invite" id="invite" hidden>
+      <div class="invite-t" id="invite-text"></div>
+      <button class="btn" id="btn-accept"><span class="lbl">اقبل التحدي</span><span class="sub">نفس الأسئلة، نفس الترتيب</span></button>
+    </div>
     <div class="chips" id="chips"></div>
     <button class="btn" id="btn-daily"><span class="lbl">تحدي النهاردة</span><span class="sub" id="daily-sub">٧ أسئلة · محاولة واحدة</span></button>
     <button class="btn ghost" id="btn-endless"><span class="lbl">لعب حر</span><span class="sub">٣ قلوب · من غير نهاية</span></button>
@@ -65,7 +69,11 @@
     <div class="spacer"></div>
     <div class="hintrow" id="hintrow">
       <button class="btn ghost" id="btn-hint"><span class="lbl">مساعدة</span><span class="sub">تشيل إجابتين</span></button>
-      <button class="btn ghost" id="btn-ad" hidden><span class="lbl">إعلان</span><span class="sub">تاخد مساعدة</span></button>
+    </div>
+    <div class="adrow" id="adrow" hidden>
+      <button class="btn ghost" id="btn-ad-hint"><span class="lbl">إعلان ← مساعدة</span><span class="sub">تشيل إجابتين</span></button>
+      <button class="btn ghost" id="btn-ad-life" hidden><span class="lbl">إعلان ← قلب زيادة</span><span class="sub">في اللعب الحر</span></button>
+      <div class="adnote" id="ad-note"></div>
     </div>
     <div class="actions"><button class="btn" id="btn-next" style="display:none">التالي</button></div>
   </section>
@@ -76,6 +84,7 @@
     <h2 class="big" id="r-score">0<small> / 7</small></h2>
     <p class="sub" id="r-sub"></p>
     <button class="btn" id="btn-again">العب تاني</button>
+    <button class="btn ghost" id="btn-challenge" hidden><span class="lbl">تحدي صاحبك</span><span class="sub">ابعتله لينك نفس الأسئلة</span></button>
     <div class="row2">
       <button class="btn ghost" id="btn-share"><span class="lbl">شارك نتيجتك</span></button>
       <button class="btn ghost" id="btn-home"><span class="lbl">الرئيسية</span></button>
