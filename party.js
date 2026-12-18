@@ -7,7 +7,7 @@
 
   /* مفتاح التشغيل: اللعب اللايف مش متأكد منه على أجهزة حقيقية لسه،
      فمخفي لحد ما يتجرّب. للتجربة: ?party=1 */
-  var PARTY_CONFIG = { enabled: false };
+  var PARTY_CONFIG = { enabled: true };
   var PARTY_DEV = /[?&]party=1\b/.test(location.search);
 
   var PREFIX = 'hqfq2-';
