@@ -1,5 +1,5 @@
 /* كاش بسيط: التطبيق كله يشتغل أوفلاين بعد أول فتحة */
-var CACHE = 'hq-v14';
+var CACHE = 'hq-v15';
 var FILES = ['./', './index.html', './style.css', './app.js', './data.js', './manifest.webmanifest',
              './sources.html', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
