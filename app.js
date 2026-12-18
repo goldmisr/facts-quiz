@@ -337,6 +337,8 @@
       i: 0, score: 0, lives: LIVES, wrong: [], answered: false, hintUsed: false,
       opp: (mode === 'challenge' && incoming) ? incoming.score : null
     };
+    hideContinue();
+    if (window.FQBanner) FQBanner.hide();
     show('scr-play');
     renderQuestion();
   }
@@ -447,13 +449,56 @@
     clearTimeout(advanceTimer);
     if (!run) return;
     var outOfLives = run.mode === 'endless' && run.lives <= 0;
+    /* قلب زيادة مقابل إعلان — مرة واحدة في الجولة، وبس لو فيه إعلان متاح */
+    if (outOfLives && !run.continued && adAvailable()) { showContinue(); return; }
     if (run.i >= run.list.length - 1 || outOfLives) { finish(); return; }
     run.i++;
     renderQuestion();
   }
 
+  function showContinue() {
+    var box = $('cont');
+    if (!box) { finish(); return; }
+    $('btn-cont-ad').hidden = false;
+    $('btn-cont-ad').innerHTML = '<span class="lbl">شوف إعلان وكمّل</span><span class="sub">حياة زيادة وتكمل من نفس المكان</span>';
+    box.hidden = false;
+    $('btn-next').style.display = 'none';
+    $('hintrow').style.display = 'none';
+    $('adrow').hidden = true;
+  }
+
+  function hideContinue() {
+    var box = $('cont');
+    if (box) box.hidden = true;
+  }
+
+  function continueWithAd() {
+    var btn = $('btn-cont-ad');
+    btn.disabled = true;
+    requestReward('continue').then(function (r) {
+      btn.disabled = false;
+      if (r === 'granted') {
+        run.continued = true;
+        run.lives = 1;
+        $('p-life').textContent = '♥';
+        hideContinue();
+        toast('خدت حياة زيادة. كمّل.');
+        run.i++;
+        renderQuestion();
+        return;
+      }
+      if (r === 'skipped') { toast('الإعلان ماتكمّلش، فمفيش حياة.'); return; }
+      if (r === 'nofill') { toast('مفيش إعلان متاح دلوقتي.'); return; }
+      if (r === 'capped') { toast('وصلت حد الإعلانات في الجلسة (' + AD_SESSION_MAX + ').'); return; }
+      if (r === 'unavailable') { toast('الإعلانات لسه مش متاحة.'); return; }
+      toast('حصلت مشكلة في الإعلان. جرّب تاني.');
+    });
+  }
+
   function finish() {
     clearTimeout(advanceTimer);
+    hideContinue();
+    if (window.FQBanner) FQBanner.show('result');
     var mode = run.mode, score = run.score, total = run.i + 1;
     var wasDaily = mode === 'daily';
 
@@ -574,16 +619,18 @@
       renderHome();
       show('scr-home');
     });
-    $('btn-again').addEventListener('click', function () {
+    $('btn-again').addEventListener('click', function () { if (window.FQBanner) FQBanner.hide();
       start(state.lastDaily === todayStr() ? 'endless' : 'daily');
     });
     $('btn-share').addEventListener('click', share);
-    $('btn-home').addEventListener('click', function () { renderHome(); show('scr-home'); });
+    $('btn-home').addEventListener('click', function () { if (window.FQBanner) FQBanner.hide(); renderHome(); show('scr-home'); });
     $('btn-about').addEventListener('click', function () { $('sheet').classList.add('on'); });
     $('btn-close-sheet').addEventListener('click', function () { $('sheet').classList.remove('on'); });
     $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) $('sheet').classList.remove('on'); });
     $('btn-ad-hint').addEventListener('click', function () { askAd('hint'); });
     $('btn-ad-life').addEventListener('click', function () { askAd('life'); });
+    $('btn-cont-ad').addEventListener('click', continueWithAd);
+    $('btn-cont-end').addEventListener('click', function () { hideContinue(); finish(); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && run && run.answered) next();
     });
