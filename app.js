@@ -292,6 +292,62 @@
   }
 
   /* ============ الرئيسية ============ */
+
+  /* ============ المجموعات ============ */
+  var GROUPS = [
+    { n: 'عالم الحيوان', c: ['حيوانات', 'حشرات', 'الديناصورات'] },
+    { n: 'البحار والطيور', c: ['بحار وطيور'] },
+    { n: 'جسم الإنسان', c: ['جسم الإنسان'] },
+    { n: 'الفضاء والكون', c: ['فضاء'] },
+    { n: 'الطبيعة والأكل', c: ['عجائب الأرض', 'نباتات', 'فواكه وأكل'] },
+    { n: 'العلوم والاختراعات', c: ['علوم واختراعات', 'سيارات وطيران', 'أرقام وحساب'] },
+    { n: 'مصر والحضارة', c: ['مصر والعالم', 'الحضارة المصرية القديمة'] },
+    { n: 'التاريخ والعالم', c: ['تاريخ', 'أعلام ودول'] },
+    { n: 'الدين واللغة', c: ['معلومات إسلامية', 'لغة عربية'] },
+    { n: 'الرياضة والفنون', c: ['رياضة', 'أفلام ومسلسلات'] }
+  ];
+
+  function catCounts() {
+    var counts = {};
+    QUESTIONS.forEach(function (q) { counts[q.cat] = (counts[q.cat] || 0) + 1; });
+    return counts;
+  }
+
+  function openGroup(g) {
+    var counts = catCounts();
+    var list = $('cats-list');
+    list.innerHTML = '';
+    g.c.forEach(function (cat) {
+      var n = counts[cat] || 0;
+      var row = el('button', 'catrow');
+      row.appendChild(el('span', 'lbl', cat));
+      row.appendChild(el('span', 'sub', n + ' سؤال'));
+      row.disabled = n === 0;
+      row.addEventListener('click', function () {
+        $('sheet-cats').classList.remove('on');
+        startSection(cat);
+      });
+      list.appendChild(row);
+    });
+    $('cats-title').textContent = g.n;
+    $('sheet-cats').classList.add('on');
+  }
+
+  function startSection(cat) {
+    var pool = QUESTIONS.filter(function (q) { return q.cat === cat; });
+    if (!pool.length) return;
+    clearTimeout(advanceTimer);
+    run = {
+      mode: 'endless', section: cat,
+      list: shuffled(pool, rng(hash('sec|' + cat + '|' + Date.now()))).map(prepare),
+      i: 0, score: 0, lives: LIVES, wrong: [], answered: false, hintUsed: false, opp: null
+    };
+    hideContinue();
+    if (window.FQBanner) FQBanner.hide();
+    show('scr-play');
+    renderQuestion();
+  }
+
   function renderHome() {
     var today = todayStr();
     if (incoming) {
@@ -305,13 +361,16 @@
     $('bank-line').textContent = QUESTIONS.length + ' سؤال';
     var chips = $('chips');
     if (chips && !chips.childNodes.length) {
-      var counts = {};
-      QUESTIONS.forEach(function (q) { counts[q.cat] = (counts[q.cat] || 0) + 1; });
-      Object.keys(counts).forEach(function (cat) {
-        var s = el('span', 'chip', cat);
-        var b = el('b', null, ' ' + counts[cat]);
-        s.appendChild(b);
-        chips.appendChild(s);
+      var counts = catCounts();
+      GROUPS.forEach(function (g) {
+        var total = 0;
+        g.c.forEach(function (c) { total += counts[c] || 0; });
+        if (!total) return;
+        var tile = el('button', 'gtile');
+        tile.appendChild(el('span', 'gname', g.n));
+        tile.appendChild(el('span', 'gnum', total + ' سؤال'));
+        tile.addEventListener('click', function () { openGroup(g); });
+        chips.appendChild(tile);
       });
     }
     var b = $('btn-daily');
@@ -626,6 +685,8 @@
     $('btn-home').addEventListener('click', function () { if (window.FQBanner) FQBanner.hide(); renderHome(); show('scr-home'); });
     $('btn-about').addEventListener('click', function () { $('sheet').classList.add('on'); });
     $('btn-close-sheet').addEventListener('click', function () { $('sheet').classList.remove('on'); });
+    $('btn-close-cats').addEventListener('click', function () { $('sheet-cats').classList.remove('on'); });
+    $('sheet-cats').addEventListener('click', function (e) { if (e.target === $('sheet-cats')) $('sheet-cats').classList.remove('on'); });
     $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) $('sheet').classList.remove('on'); });
     $('btn-ad-hint').addEventListener('click', function () { askAd('hint'); });
     $('btn-ad-life').addEventListener('click', function () { askAd('life'); });
