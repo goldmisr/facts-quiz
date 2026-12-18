@@ -41,7 +41,7 @@
     </div>
     <div class="spacer"></div>
     <div class="foot">
-      <span id="bank-line">٦٦ سؤال</span> · <a href="sources.html">مصادر كل سؤال</a><br>
+      <span id="bank-line">٦٦ سؤال</span> · <a href="sources.html">مصادر كل سؤال</a> · <a href="privacy.html">الخصوصية</a><br>
       <button class="btn small ghost" id="btn-about" style="margin-top:10px">عن اللعبة والمصادر</button>
     </div>
   </section>
@@ -55,6 +55,7 @@
       <span class="pill" id="p-count"><b>1</b> / 7</span>
     </div>
     <div class="dots" id="dots"></div>
+    <div class="play-mid">
     <div class="qcard">
       <span class="cat" id="q-cat"></span>
       <h2 class="qtext" id="q-text"></h2>
@@ -66,7 +67,12 @@
       <a class="src" id="q-src" target="_blank" rel="noopener noreferrer">المصدر</a>
       <div class="timer"><i id="timer-bar"></i></div>
     </div>
-    <div class="spacer"></div>
+    </div>
+    <div class="cont" id="cont" hidden>
+      <p class="cont-t">خلصت القلوب التلاتة</p>
+      <button class="btn" id="btn-cont-ad" hidden><span class="lbl">شوف إعلان وكمّل</span><span class="sub">حياة زيادة وتكمل من نفس المكان</span></button>
+      <button class="btn ghost" id="btn-cont-end"><span class="lbl">خلاص، النتيجة</span></button>
+    </div>
     <div class="hintrow" id="hintrow">
       <button class="btn ghost" id="btn-hint"><span class="lbl">مساعدة</span><span class="sub">تشيل إجابتين</span></button>
     </div>
@@ -89,6 +95,7 @@
       <button class="btn ghost" id="btn-share"><span class="lbl">شارك نتيجتك</span></button>
       <button class="btn ghost" id="btn-home"><span class="lbl">الرئيسية</span></button>
     </div>
+    <div class="adslot" id="ad-banner-result"></div>
     <div class="review" id="r-review"></div>
   </section>
 </div>
@@ -102,6 +109,7 @@
     <ul>
       <li>كل سؤال إجابته متأكدة من مصدر مكتوب، واللينك موجود في صفحة الأسئلة نفسها.</li>
       <li>تحدي اليوم: ٧ أسئلة، محاولة واحدة في اليوم. لو جاوبت النهاردة بكرة تكمل السلسلة.</li>
+      <li>مفيش حساب ومفيش تسجيل، وتقدمك محفوظ على جهازك انت بس. التفاصيل في <a href="privacy.html">سياسة الخصوصية</a>.</li>
       <li>لعب حر: ٣ محاولات (قلوب). كل غلطة بتشيل قلب.</li>
       <li>المساعدات بتشيل إجابتين غلط. بتكسب واحدة كل ما تخلّص تحدي اليوم.</li>
       <li>اللعبة شغالة أوفلاين، وكل حاجة محفوظة على تليفونك. مفيش حساب ومفيش سيرفر.</li>
@@ -111,6 +119,7 @@
 </div>
 
 <script src="data.js"></script>
+<script src="banner.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
