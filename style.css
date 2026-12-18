@@ -149,3 +149,21 @@ body{
 .sheet ul{color:var(--muted);font-size:15px;line-height:1.8;margin:0 0 12px;padding-inline-start:20px}
 @media (min-width:480px){.hero h1{font-size:44px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== توسيط عمودي على الشاشات الطويلة ===== */
+#scr-home .spacer{display:none}
+.play-mid{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:0;overflow-y:auto}
+@media (max-height:640px){
+  .play-mid{justify-content:flex-start}
+  #scr-home .home-main{margin:0}
+}
+
+/* ===== سلوت البانر (شاشة النتيجة وصفحة المصادر بس) ===== */
+.adslot{min-height:0;margin:14px 0 6px}
+.adslot:empty{display:none}
+
+/* ===== لوحة «كمّل بعد القلوب» ===== */
+.cont{margin:14px 0 4px;padding:16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.cont-t{margin:0 0 12px;font-weight:700;font-size:1.02rem;text-align:center}
+.cont .btn{width:100%;margin-top:0;margin-bottom:10px}
+.cont .btn:last-child{margin-bottom:0}
