@@ -194,3 +194,21 @@ body{
 .catrow .sub{font-size:12.5px;color:var(--muted)}
 .catrow:disabled{opacity:.45}
 #cats-list{margin:6px 0 10px;max-height:56vh;overflow-y:auto}
+
+/* ===== اللعب مع أصحابك ===== */
+.inp{width:100%;box-sizing:border-box;min-height:54px;padding:12px 16px;border-radius:16px;margin-bottom:10px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);font-family:inherit;font-size:17px;text-align:center}
+.inp:focus{outline:2px solid rgba(242,169,59,.5);outline-offset:1px}
+.inp.code{letter-spacing:8px;font-size:24px;font-weight:800;text-transform:uppercase;direction:ltr}
+.joinrow{display:flex;gap:8px;align-items:stretch}
+.joinrow .inp{margin-bottom:0;flex:1}
+.joinrow .btn{width:auto;min-width:104px;margin-top:0;padding:0 18px}
+.plist{margin:10px 0 6px;display:flex;flex-direction:column;gap:7px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:13px;
+  background:rgba(255,255,255,.045);border:1px solid var(--line);font-size:15px}
+.prow.gone{opacity:.5}
+.pname{font-weight:700}
+.pscore{color:var(--muted);font-size:13.5px}
+.opt.sel{border-color:rgba(242,169,59,.7);background:rgba(242,169,59,.12)}
+.muted.small{font-size:12.5px;color:var(--muted);line-height:1.7;margin:8px 0 0}
+#pq-scores .prow{padding:8px 12px;font-size:13.5px}
