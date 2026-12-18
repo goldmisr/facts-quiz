@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>feature card</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html,body{margin:0;padding:0;overflow:hidden}
+  body{
+    width:1024px;height:500px;
+    background-image:
+      radial-gradient(70% 90% at 82% 8%, rgba(242,169,59,.30), rgba(242,169,59,0) 62%),
+      radial-gradient(60% 80% at 8% 100%, rgba(158,212,91,.14), rgba(158,212,91,0) 60%),
+      linear-gradient(180deg,#0f1020 0%, #141733 100%);
+    display:flex;align-items:center;gap:34px;padding:0 56px;box-sizing:border-box;color:#f2f3f8;
+    font-family:system-ui,-apple-system,"Segoe UI","Noto Kufi Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  }
+  .txt{flex:1}
+  .kicker{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .kicker .dot{width:12px;height:12px;border-radius:50%;background:#f2a93b;box-shadow:0 0 22px 6px rgba(242,169,59,.6)}
+  .kicker b{font-size:22px;font-weight:600;color:#a8adc0;letter-spacing:.3px}
+  h1{font-size:76px;line-height:1.1;margin:0 0 12px;font-weight:800;letter-spacing:-1px}
+  h1 span{color:#f2a93b}
+  p{margin:0;font-size:24px;line-height:1.55;color:#c9cde0;max-width:560px}
+  .ico{width:300px;height:300px;border-radius:64px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+  <div class="txt">
+    <div class="kicker"><span class="dot"></span><b>حقائق مدهشة</b></div>
+    <h1>تحدي <span>الحقائق</span></h1>
+    <p>٧ أسئلة كل يوم من مواضيع القناة، وكل إجابة معاها مصدرها.</p>
+  </div>
+  <img class="ico" src="icons/icon-512.png" alt="">
+</body>
+</html>
