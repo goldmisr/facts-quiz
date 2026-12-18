@@ -28,7 +28,7 @@ body{
   overscroll-behavior-y:contain;
   overflow-y:auto;
 }
-.app{max-width:560px;margin:0 auto;padding:16px 16px calc(22px + env(safe-area-inset-bottom));padding-top:calc(16px + var(--fq-top, env(safe-area-inset-top, 24px)));min-height:100vh;display:flex;flex-direction:column}
+.app{max-width:560px;margin:0 auto;padding:16px 16px calc(22px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
 .screen{display:none;flex:1;flex-direction:column;animation:fade .22s ease}
 .screen.on{display:flex}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
