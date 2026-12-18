@@ -38,6 +38,7 @@
     <div class="groups" id="chips"></div>
     <button class="btn" id="btn-daily"><span class="lbl">تحدي النهاردة</span><span class="sub" id="daily-sub">٧ أسئلة · محاولة واحدة</span></button>
     <button class="btn ghost" id="btn-endless"><span class="lbl">لعب حر</span><span class="sub">٣ قلوب · من غير نهاية</span></button>
+    <button class="btn ghost" id="btn-party"><span class="lbl">العب مع أصحابك</span><span class="sub">غرفة بكود · كلهم نفس السؤال</span></button>
     </div>
     <div class="spacer"></div>
     <div class="foot">
@@ -98,6 +99,79 @@
     <div class="adslot" id="ad-banner-result"></div>
     <div class="review" id="r-review"></div>
   </section>
+
+  <!-- ===================== PARTY ===================== -->
+  <section class="screen" id="scr-party">
+    <div class="topbar">
+      <button class="btn small ghost" id="btn-party-back">رجوع</button>
+      <div class="grow"></div>
+      <span class="pill">لعب مع أصحابك</span>
+    </div>
+    <div class="play-mid">
+      <div class="qcard">
+        <span class="cat">غرفة لايف</span>
+        <h2 class="qtext">العب مع أصحابك</h2>
+      </div>
+      <input class="inp" id="p-name" maxlength="14" placeholder="اسمك" autocomplete="off">
+      <button class="btn" id="btn-host"><span class="lbl">اعمل غرفة</span><span class="sub">انت اللي تبدأ الأسئلة</span></button>
+      <div class="joinrow">
+        <input class="inp code" id="p-code" maxlength="5" placeholder="الكود" inputmode="latin" autocapitalize="characters" autocomplete="off">
+        <button class="btn ghost" id="btn-join"><span class="lbl">ادخل</span></button>
+      </div>
+      <p class="muted small" id="p-msg"></p>
+      <p class="muted small">٧ أسئلة، كل سؤال ١٥ ثانية. النقط: ١٠٠ للإجابة الصح + لحد ١٠٠ زيادة حسب السرعة. اللي يجمع أكتر يفوز.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-lobby">
+    <div class="topbar">
+      <span class="pill" id="l-code"></span>
+      <div class="grow"></div>
+      <button class="btn small ghost" id="btn-leave">خروج</button>
+    </div>
+    <div class="play-mid">
+      <div class="qcard">
+        <h2 class="qtext" id="l-title">الغرفة</h2>
+        <p class="why" id="l-sub"></p>
+      </div>
+      <div class="plist" id="l-players"></div>
+      <button class="btn" id="btn-start" hidden><span class="lbl">ابدأ اللعب</span><span class="sub">٧ أسئلة</span></button>
+      <p class="muted small" id="l-msg"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-pq">
+    <div class="topbar">
+      <span class="pill" id="pq-count">1 / 7</span>
+      <div class="grow"></div>
+      <span class="pill" id="pq-timer">15</span>
+    </div>
+    <div class="play-mid">
+      <div class="qcard">
+        <span class="cat" id="pq-cat"></span>
+        <h2 class="qtext" id="pq-text"></h2>
+      </div>
+      <div class="opts" id="pq-opts"></div>
+      <div class="reveal" id="pq-reveal">
+        <div class="verdict" id="pq-verdict"></div>
+        <p class="why" id="pq-why"></p>
+        <div class="plist" id="pq-scores"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-rank">
+    <div class="topbar">
+      <span class="pill">النتايج</span>
+      <div class="grow"></div>
+      <button class="btn small ghost" id="btn-rank-home">الرئيسية</button>
+    </div>
+    <div class="play-mid">
+      <div class="qcard"><h2 class="qtext" id="rank-title">الترتيب</h2></div>
+      <div class="plist" id="rank-list"></div>
+      <p class="muted small" id="rank-msg"></p>
+    </div>
+  </section>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -128,6 +202,7 @@
 
 <script src="data.js"></script>
 <script src="banner.js"></script>
+<script src="party.js" defer></script>
 <script src="app.js"></script>
 </body>
 </html>
