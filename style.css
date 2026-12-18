@@ -152,10 +152,18 @@ body{
 
 /* ===== توسيط عمودي على الشاشات الطويلة ===== */
 #scr-home .spacer{display:none}
-.play-mid{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:0;overflow-y:auto}
-@media (max-height:640px){
-  .play-mid{justify-content:flex-start}
+.play-mid{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:0;overflow-y:auto;padding-bottom:2%}
+@media (max-height:700px){
+  .play-mid{justify-content:flex-start;flex:0 1 auto;overflow:visible}
   #scr-home .home-main{margin:0}
+  body{overflow-y:auto}
+  .app{min-height:auto}
+  .topbar{margin-bottom:8px}
+  .qcard{padding:14px 14px 4px;margin-bottom:10px}
+  .qtext{font-size:19px;line-height:1.45}
+  .opts{gap:7px}
+  .opt{min-height:46px}
+  .hintrow{margin-top:10px}
 }
 
 /* ===== سلوت البانر (شاشة النتيجة وصفحة المصادر بس) ===== */
