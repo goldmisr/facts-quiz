@@ -5,6 +5,11 @@
 (function () {
   'use strict';
 
+  /* مفتاح التشغيل: اللعب اللايف مش متأكد منه على أجهزة حقيقية لسه،
+     فمخفي لحد ما يتجرّب. للتجربة: ?party=1 */
+  var PARTY_CONFIG = { enabled: false };
+  var PARTY_DEV = /[?&]party=1\b/.test(location.search);
+
   var PREFIX = 'hqfq2-';
   var ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var QN = 7, SECS = 15, REVEAL_MS = 5000;
@@ -297,6 +302,11 @@
     var saved = localStorage.getItem('hq_pname');
     if (saved) $('p-name').value = saved;
 
+    if (!PARTY_CONFIG.enabled && !PARTY_DEV) {
+      var pb = $('btn-party');
+      if (pb) pb.hidden = true;
+      return;
+    }
     $('btn-party').addEventListener('click', function () { showScreen('scr-party'); msg(''); });
     $('btn-party-back').addEventListener('click', function () { showScreen('scr-home'); });
     $('btn-host').addEventListener('click', startHost);
