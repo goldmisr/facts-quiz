@@ -120,10 +120,25 @@
     var answer = idx.indexOf(q.a);
     return { id: q.id, cat: q.cat, q: q.q, o: opts, a: answer, exp: q.exp, src: q.src, url: q.url };
   }
+  /* تحدي اليوم: بنختار من الفئات بالتناوب عشان النصيب يبقى موزّع،
+     ومفيش فئة بتتكرر أكتر من مرتين في نفس اليوم. */
   function buildDaily(dateStr) {
     var rand = rng(hash('daily|' + dateStr));
-    var pool = shuffled(QUESTIONS, rand).slice(0, DAILY_N);
-    return pool.map(prepare);
+    var byCat = {}, cats = [];
+    QUESTIONS.forEach(function (q) {
+      if (!byCat[q.cat]) { byCat[q.cat] = []; cats.push(q.cat); }
+      byCat[q.cat].push(q);
+    });
+    cats = shuffled(cats, rand);
+    var pools = {};
+    cats.forEach(function (c) { pools[c] = shuffled(byCat[c], rand); });
+    var out = [], i = 0;
+    while (out.length < DAILY_N && i < 500) {
+      var c = cats[i % cats.length];
+      if (pools[c] && pools[c].length) out.push(pools[c].shift());
+      i++;
+    }
+    return out.map(prepare);
   }
   function buildEndless() {
     var rand = rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
