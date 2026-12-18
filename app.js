@@ -3,15 +3,104 @@
 (function () {
   'use strict';
 
-  /* ============ إعلان المكافأة (مش متوصل لحد ما ييجي معرّف الوحدة) ============
-     لما ييجي معرّف وحدة الإعلان من AdMob/AdSense، اكتبه هنا وبس، والزرار يظهر لوحده.
-     بعد كده اربط الـ SDK جوه showRewardedAd وخلّيها ترجّع true لو المستخدم خلّص الإعلان. */
-  var ADS = { rewardedUnit: '' };
-  function adsEnabled() { return !!ADS.rewardedUnit; }
-  function showRewardedAd() {
-    if (!adsEnabled()) return Promise.resolve(false);
-    /* مكان استدعاء الإعلان الحقيقي. لحد ما يتوصل، مفيش مكافأة. */
-    return Promise.resolve(false);
+  /* ============ الإعلان المكافأة (rewarded) ============
+     مفتاح واحد بس: AD_CONFIG.enabled. وهو مقفول لحد ما ييجي معرّف الوحدة.
+     الويب: Google Ad Manager rewarded (لازم وحدة وتحطّها في webUnitId).
+     الأندرويد: AdMob rewarded عن طريق جسر JS اسمه FactsQuizAds.showRewarded.
+     ملاحظة: AdSense لوحده مابيديش callback لكل مشاهدة (الـ Offerwall بتاعه بيفتح محتوى،
+     مش بيدي مكافأة جوّه اللعبة)، علشان كده الويب محتاج Ad Manager.
+     للاختبار بس: ?devad=1 بيشغّل بديل بيgrant المكافأة على طول وبيكتب «وضع تجريبي». */
+  var AD_CONFIG = {
+    enabled: false,        // ← المفتاح
+    provider: 'auto',      // auto | gam | admob
+    webUnitId: '',         // Ad Manager rewarded unit
+    androidUnitId: ''      // AdMob rewarded unit
+  };
+  var AD_SESSION_MAX = 3;  // أقصى عدد إعلانات في الجلسة
+  var adViews = 0;
+  var adDev = /[?&]devad=1\b/.test(location.search);
+
+  function adAvailable() { return AD_CONFIG.enabled || adDev; }
+
+  function requestReward(kind) {
+    if (!adAvailable()) return Promise.resolve('unavailable');
+    if (adViews >= AD_SESSION_MAX) return Promise.resolve('capped');
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(r) {
+        if (done) return;
+        done = true;
+        if (r === 'granted') adViews++;
+        resolve(r);
+      }
+      /* ١) تطبيق الأندرويد (AdMob) */
+      if (window.FactsQuizAds && typeof window.FactsQuizAds.showRewarded === 'function') {
+        try { window.FactsQuizAds.showRewarded(kind, finish); } catch (e) { finish('error'); }
+        return;
+      }
+      /* ٢) الويب (Ad Manager rewarded) */
+      if (AD_CONFIG.provider !== 'admob' && window.googletag && AD_CONFIG.webUnitId) {
+        try { showGamRewarded(finish); } catch (e) { finish('error'); }
+        return;
+      }
+      /* ٣) بديل التطوير فقط */
+      if (adDev) { setTimeout(function () { finish('granted'); }, 400); return; }
+      finish('unavailable');
+    });
+  }
+
+  /* Ad Manager rewarded: الاستدعاء الحقيقي لما تتحط الوحدة.
+     لازم googletag يبقى محمّل في الصفحة، والوحدة تكون rewarded. */
+  function showGamRewarded(finish) {
+    googletag.cmd.push(function () {
+      var slot = googletag.defineOutOfPageSlot(AD_CONFIG.webUnitId, googletag.enums.OutOfPageFormat.REWARDED);
+      if (!slot) { finish('nofill'); return; }
+      slot.addService(googletag.pubads());
+      var granted = false;
+      googletag.pubads().addEventListener('rewardedSlotGranted', function () { granted = true; });
+      googletag.pubads().addEventListener('rewardedSlotClosed', function () { finish(granted ? 'granted' : 'skipped'); });
+      googletag.pubads().addEventListener('rewardedSlotReady', function (e) { e.makeRewardedVisible(); });
+      googletag.enableServices();
+      googletag.display(slot);
+    });
+  }
+
+  function grantReward(kind) {
+    if (kind === 'hint') {
+      state.hints += 1; save();
+      var hb = $('btn-hint');
+      if (hb) { hb.disabled = false; hb.innerHTML = '<span class="lbl">مساعدة · ' + state.hints + '</span><span class="sub">تشيل إجابتين</span>'; }
+      toast('خدت مساعدة. عندك ' + state.hints + '.');
+    } else if (kind === 'life' && run && run.mode === 'endless') {
+      run.lives = Math.min(3, run.lives + 1);
+      $('p-life').textContent = '♥'.repeat(run.lives);
+      toast('خدت قلب زيادة.');
+    }
+    renderAdButtons();
+  }
+
+  function askAd(kind) {
+    requestReward(kind).then(function (r) {
+      if (r === 'granted') { grantReward(kind); return; }
+      if (r === 'skipped') { toast('الإعلان ماتكمّلش، فمفيش مكافأة.'); return; }
+      if (r === 'nofill') { toast('مفيش إعلان متاح دلوقتي. جرّب بعد شوية.'); return; }
+      if (r === 'capped') { toast('وصلت حد الإعلانات في الجلسة (' + AD_SESSION_MAX + ').'); return; }
+      if (r === 'unavailable') { toast('الإعلانات لسه مش متاحة.'); return; }
+      toast('حصلت مشكلة في الإعلان. جرّب تاني.');
+    });
+    renderAdButtons();
+  }
+
+  function renderAdButtons() {
+    var row = $('adrow');
+    if (!row) return;
+    var show = adAvailable() && !(run && run.answered);
+    row.hidden = !show;
+    if (!show) return;
+    $('btn-ad-hint').hidden = false;
+    $('btn-ad-life').hidden = !(run && run.mode === 'endless');
+    var left = Math.max(0, AD_SESSION_MAX - adViews);
+    $('ad-note').textContent = adDev ? 'وضع تجريبي — مفيش إعلان حقيقي' : ('باقي ' + left + ' إعلان في الجلسة');
   }
 
   /* ============ أدوات ============ */
@@ -55,6 +144,43 @@
     }
     return a;
   }
+  /* ============ تحدي صاحبك (لينك من غير سيرفر) ============
+     الشكل: #c=<base64url> لفكرة "1|فهارس الأسئلة|نتيجة صاحبك" */
+  function b64e(s) {
+    return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64d(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    return decodeURIComponent(escape(atob(s)));
+  }
+  function encodeChallenge(list, score) {
+    var idx = list.map(function (q) {
+      for (var i = 0; i < QUESTIONS.length; i++) if (QUESTIONS[i].id === q.id) return i;
+      return -1;
+    }).filter(function (i) { return i >= 0; });
+    return b64e('1|' + idx.join('.') + '|' + score);
+  }
+  function parseChallenge() {
+    var m = location.hash.match(/[#&]c=([A-Za-z0-9_-]+)/);
+    if (!m) return null;
+    try {
+      var raw = b64d(m[1]).split('|');
+      if (raw[0] !== '1') return null;
+      var idx = raw[1].split('.').map(Number);
+      if (!idx.length || idx.length > 30) return null;
+      for (var i = 0; i < idx.length; i++) if (!(idx[i] >= 0 && idx[i] < QUESTIONS.length)) return null;
+      var score = parseInt(raw[2], 10);
+      if (!(score >= 0 && score <= idx.length)) return null;
+      return { idx: idx, score: score, n: idx.length };
+    } catch (e) { return null; }
+  }
+  var incoming = parseChallenge();
+
+  function challengeLink(list, score) {
+    return location.origin + location.pathname + '#c=' + encodeChallenge(list, score);
+  }
+
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -120,26 +246,46 @@
     var answer = idx.indexOf(q.a);
     return { id: q.id, cat: q.cat, q: q.q, o: opts, a: answer, exp: q.exp, src: q.src, url: q.url };
   }
-  /* تحدي اليوم: بنختار من الفئات بالتناوب عشان النصيب يبقى موزّع،
-     ومفيش فئة بتتكرر أكتر من مرتين في نفس اليوم. */
+  /* تحدي اليوم: ٧ أقسام مختلفة كل يوم، ودورة أسبوعية بتلف على كل الأقسام.
+     - الأقسام بتتخلط مرة واحدة في الأسبوع (بذرة ثابتة للأسبوع).
+     - كل يوم بياخد ٧ أقسام ورا بعض في الترتيب ده، فمفيش قسم بيتكرر في نفس اليوم،
+       وعلى مدى الأسبوع كل الأقسام بتظهر (٤٩ اختيار على ١٦ قسم). */
+  function isoWeekKey(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    var wk = Math.ceil(((t - y0) / 86400000 + 1) / 7);
+    return t.getUTCFullYear() + '-W' + wk;
+  }
   function buildDaily(dateStr) {
-    var rand = rng(hash('daily|' + dateStr));
     var byCat = {}, cats = [];
     QUESTIONS.forEach(function (q) {
       if (!byCat[q.cat]) { byCat[q.cat] = []; cats.push(q.cat); }
       byCat[q.cat].push(q);
     });
-    cats = shuffled(cats, rand);
-    var pools = {};
-    cats.forEach(function (c) { pools[c] = shuffled(byCat[c], rand); });
-    var out = [], i = 0;
-    while (out.length < DAILY_N && i < 500) {
-      var c = cats[i % cats.length];
-      if (pools[c] && pools[c].length) out.push(pools[c].shift());
-      i++;
+    var parts = dateStr.split('-');
+    var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+    var order = shuffled(cats, rng(hash('week|' + isoWeekKey(d))));
+    var n = order.length;
+    var dow = d.getDay(); /* 0 = الأحد */
+    var picked = [], seen = {};
+    for (var k = 0; k < n && picked.length < DAILY_N; k++) {
+      var c = order[(dow * DAILY_N + k) % n];
+      if (!seen[c]) { seen[c] = 1; picked.push(c); }
+    }
+    var rand = rng(hash('daily|' + dateStr));
+    var out = picked.map(function (c) { return shuffled(byCat[c], rand)[0]; });
+    if (out.length < DAILY_N) {
+      var used = {};
+      out.forEach(function (q) { used[q.id] = 1; });
+      shuffled(QUESTIONS, rand).forEach(function (q) {
+        if (out.length < DAILY_N && !used[q.id]) { used[q.id] = 1; out.push(q); }
+      });
     }
     return out.map(prepare);
   }
+
   function buildEndless() {
     var rand = rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
     return shuffled(QUESTIONS, rand).map(prepare);
@@ -148,6 +294,10 @@
   /* ============ الرئيسية ============ */
   function renderHome() {
     var today = todayStr();
+    if (incoming) {
+      $('invite').hidden = false;
+      $('invite-text').textContent = 'صاحبك بعتلك تحدي: ' + incoming.n + ' أسئلة، نتيجته ' + incoming.score + ' من ' + incoming.n + '. نفس الأسئلة ونفس الترتيب.';
+    }
     var doneToday = state.lastDaily === today;
     $('h-streak').textContent = state.streak;
     $('h-best').textContent = state.best;
@@ -178,10 +328,14 @@
   /* ============ اللعب ============ */
   function start(mode) {
     clearTimeout(advanceTimer);
+    var list;
+    if (mode === 'daily') list = buildDaily(todayStr());
+    else if (mode === 'challenge') list = incoming.idx.map(function (i) { return prepare(QUESTIONS[i]); });
+    else list = buildEndless();
     run = {
-      mode: mode,
-      list: mode === 'daily' ? buildDaily(todayStr()) : buildEndless(),
-      i: 0, score: 0, lives: LIVES, wrong: [], answered: false, hintUsed: false
+      mode: mode, list: list,
+      i: 0, score: 0, lives: LIVES, wrong: [], answered: false, hintUsed: false,
+      opp: (mode === 'challenge' && incoming) ? incoming.score : null
     };
     show('scr-play');
     renderQuestion();
@@ -196,7 +350,7 @@
     /* الدوائر */
     var dots = $('dots');
     dots.innerHTML = '';
-    if (run.mode === 'daily') {
+    if (run.mode === 'daily' || run.mode === 'challenge') {
       for (var i = 0; i < run.list.length; i++) {
         var d = document.createElement('i');
         if (i < run.i) d.className = run.list[i]._ok ? 'ok' : 'no';
@@ -209,7 +363,8 @@
     }
 
     $('p-count').innerHTML = '<b>' + (run.i + 1) + '</b> / ' + run.list.length;
-    $('p-life').textContent = run.mode === 'endless' ? '♥'.repeat(Math.max(0, run.lives)) : 'سلسلة ' + state.streak;
+    $('p-life').textContent = run.mode === 'endless' ? '♥'.repeat(Math.max(0, run.lives))
+      : (run.mode === 'challenge' ? 'تحدي صاحبك' : 'سلسلة ' + state.streak);
 
     $('q-cat').textContent = q.cat;
     $('q-text').textContent = q.q;
@@ -220,7 +375,8 @@
     hb.style.display = '';
     hb.disabled = state.hints < 1;
     hb.innerHTML = '<span class="lbl">مساعدة · ' + state.hints + '</span><span class="sub">تشيل إجابتين</span>';
-    $('btn-ad').hidden = !adsEnabled();
+
+    renderAdButtons();
 
     var box = $('opts');
     box.innerHTML = '';
@@ -268,6 +424,7 @@
     link.textContent = 'المصدر: ويكيبيديا — ' + q.src;
     $('reveal').classList.add('on');
     $('hintrow').style.display = 'none';
+    renderAdButtons();
     $('btn-next').style.display = '';
 
     var last = run.i === run.list.length - 1;
@@ -300,6 +457,7 @@
     var mode = run.mode, score = run.score, total = run.i + 1;
     var wasDaily = mode === 'daily';
 
+    var wasChallenge = mode === 'challenge';
     if (wasDaily) {
       var today = todayStr();
       if (state.lastDaily !== today) {
@@ -315,10 +473,15 @@
     state.plays = (state.plays || 0) + 1;
     save();
 
-    $('r-mode').textContent = wasDaily ? 'تحدي النهاردة' : 'لعب حر';
+    $('r-mode').textContent = wasDaily ? 'تحدي النهاردة' : (wasChallenge ? 'تحدي صاحبك' : 'لعب حر');
     $('r-score').innerHTML = score + '<small> من ' + (wasDaily ? DAILY_N : total) + '</small>';
     var msg;
-    if (wasDaily) {
+    if (wasChallenge) {
+      var opp = run.opp || 0;
+      msg = score > opp ? 'كسبت! انت ' + score + ' وصاحبك ' + opp + '.'
+        : score < opp ? 'صاحبك كسب: هو ' + opp + ' وانت ' + score + '.'
+        : 'تعادل: الاتنين ' + score + '.';
+    } else if (wasDaily) {
       msg = score === DAILY_N ? 'كلهم صح! 🔥 سلسلتك بقت ' + state.streak + ' يوم.'
         : 'سلسلتك بقت ' + state.streak + ' يوم. كسبت مساعدة جديدة.' + (state.streak > 1 ? ' كمّلها بكرة.' : '');
     } else {
@@ -348,7 +511,9 @@
         rev.appendChild(c);
       });
     }
-    $('btn-again').textContent = wasDaily ? 'لعب حر' : 'العب تاني';
+    $('btn-again').textContent = wasDaily ? 'لعب حر' : (wasChallenge ? 'تحدي تاني' : 'العب تاني');
+    var cb = $('btn-challenge');
+    if (cb) { cb.hidden = false; cb.onclick = function () { shareLink(challengeLink(run.list, run.score)); }; }
     show('scr-result');
   }
 
@@ -370,6 +535,15 @@
     toast(state.hints > 0 ? 'اتشالت إجابتين. باقي عندك ' + state.hints + ' مساعدة.' : 'اتشالت إجابتين. مفيش مساعدات باقية — اكسب غيرها بتحدي اليوم.');
   }
 
+  function shareLink(link) {
+    var txt = 'تحدي الحقائق — ' + DAILY_N + ' أسئلة. جرب تغلبني:';
+    if (navigator.share) { navigator.share({ text: txt, url: link }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt + ' ' + link).then(function () { toast('اللينك اتنسخ. ابعته لصاحبك.'); },
+        function () { toast(link); });
+    } else { toast(link); }
+  }
+
   /* ============ المشاركة ============ */
   function share() {
     var wasDaily = $('r-mode').textContent === 'تحدي النهاردة';
@@ -389,6 +563,7 @@
   /* ============ ربط الأزرار ============ */
   function bind() {
     $('btn-daily').addEventListener('click', function () { start('daily'); });
+    $('btn-accept').addEventListener('click', function () { start('challenge'); });
     $('btn-endless').addEventListener('click', function () { start('endless'); });
     $('btn-next').addEventListener('click', next);
     $('btn-hint').addEventListener('click', useHint);
@@ -407,12 +582,8 @@
     $('btn-about').addEventListener('click', function () { $('sheet').classList.add('on'); });
     $('btn-close-sheet').addEventListener('click', function () { $('sheet').classList.remove('on'); });
     $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) $('sheet').classList.remove('on'); });
-    $('btn-ad').addEventListener('click', function () {
-      showRewardedAd().then(function (ok) {
-        if (ok) { state.hints++; save(); var hb2 = $('btn-hint'); hb2.disabled = false; hb2.innerHTML = '<span class="lbl">مساعدة · ' + state.hints + '</span><span class="sub">تشيل إجابتين</span>'; toast('خدت مساعدة.'); }
-        else { toast('الإعلان مش متاح دلوقتي.'); }
-      });
-    });
+    $('btn-ad-hint').addEventListener('click', function () { askAd('hint'); });
+    $('btn-ad-life').addEventListener('click', function () { askAd('life'); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && run && run.answered) next();
     });
