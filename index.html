@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تحدي الحقائق — حقائق مدهشة</title>
+<meta name="description" content="لعبة أسئلة عربية كل يوم: ٧ أسئلة، ولعب حر. كل معلومة متأكدة من مصدرها.">
+<meta name="theme-color" content="#0d1a20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تحدي الحقائق">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== HOME ===================== -->
+  <section class="screen on" id="scr-home">
+    <div class="home-main">
+    <div class="brand"><span class="dot"></span><b>حقائق مدهشة</b></div>
+    <div class="hero">
+      <h1>تحدي <span>الحقائق</span></h1>
+      <p>٧ أسئلة كل يوم من مواضيع القناة. جاوب، اعرف المعلومة الصح من مصدرها، وكمّل سلسلة أيامك.</p>
+    </div>
+    <div class="streak">
+      <div class="stat"><div class="n" id="h-streak">0</div><div class="l">سلسلة أيام</div></div>
+      <div class="stat"><div class="n" id="h-best">0</div><div class="l">أحسن نتيجة</div></div>
+      <div class="stat"><div class="n" id="h-hints">1</div><div class="l">مساعدات</div></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <button class="btn" id="btn-daily"><span class="lbl">تحدي النهاردة</span><span class="sub" id="daily-sub">٧ أسئلة · محاولة واحدة</span></button>
+    <button class="btn ghost" id="btn-endless"><span class="lbl">لعب حر</span><span class="sub">٣ قلوب · من غير نهاية</span></button>
+    </div>
+    <div class="spacer"></div>
+    <div class="foot">
+      <span id="bank-line">٦٦ سؤال</span> · <a href="sources.html">مصادر كل سؤال</a><br>
+      <button class="btn small ghost" id="btn-about" style="margin-top:10px">عن اللعبة والمصادر</button>
+    </div>
+  </section>
+
+  <!-- ===================== PLAY ===================== -->
+  <section class="screen" id="scr-play">
+    <div class="topbar">
+      <button class="btn small ghost" id="btn-quit">خروج</button>
+      <div class="grow"></div>
+      <span class="pill" id="p-life"></span>
+      <span class="pill" id="p-count"><b>1</b> / 7</span>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="qcard">
+      <span class="cat" id="q-cat"></span>
+      <h2 class="qtext" id="q-text"></h2>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="reveal" id="reveal">
+      <div class="verdict" id="verdict"></div>
+      <p class="why" id="why"></p>
+      <a class="src" id="q-src" target="_blank" rel="noopener noreferrer">المصدر</a>
+      <div class="timer"><i id="timer-bar"></i></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="hintrow" id="hintrow">
+      <button class="btn ghost" id="btn-hint"><span class="lbl">مساعدة</span><span class="sub">تشيل إجابتين</span></button>
+      <button class="btn ghost" id="btn-ad" hidden><span class="lbl">إعلان</span><span class="sub">تاخد مساعدة</span></button>
+    </div>
+    <div class="actions"><button class="btn" id="btn-next" style="display:none">التالي</button></div>
+  </section>
+
+  <!-- ===================== RESULT ===================== -->
+  <section class="screen" id="scr-result">
+    <div class="brand"><span class="dot"></span><b id="r-mode">تحدي النهاردة</b></div>
+    <h2 class="big" id="r-score">0<small> / 7</small></h2>
+    <p class="sub" id="r-sub"></p>
+    <button class="btn" id="btn-again">العب تاني</button>
+    <div class="row2">
+      <button class="btn ghost" id="btn-share"><span class="lbl">شارك نتيجتك</span></button>
+      <button class="btn ghost" id="btn-home"><span class="lbl">الرئيسية</span></button>
+    </div>
+    <div class="review" id="r-review"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="sheet" id="sheet">
+  <div class="in">
+    <h3>عن اللعبة</h3>
+    <p>لعبة أسئلة بالعربي المصري، من مواضيع قناة <b>حقائق مدهشة</b>: الفواكه والأكل، الحيوانات، الفضاء، جسم الإنسان، مصر والعالم، والعلوم.</p>
+    <ul>
+      <li>كل سؤال إجابته متأكدة من مصدر مكتوب، واللينك موجود في صفحة الأسئلة نفسها.</li>
+      <li>تحدي اليوم: ٧ أسئلة، محاولة واحدة في اليوم. لو جاوبت النهاردة بكرة تكمل السلسلة.</li>
+      <li>لعب حر: ٣ محاولات (قلوب). كل غلطة بتشيل قلب.</li>
+      <li>المساعدات بتشيل إجابتين غلط. بتكسب واحدة كل ما تخلّص تحدي اليوم.</li>
+      <li>اللعبة شغالة أوفلاين، وكل حاجة محفوظة على تليفونك. مفيش حساب ومفيش سيرفر.</li>
+    </ul>
+    <button class="btn ghost" id="btn-close-sheet">تمام</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
